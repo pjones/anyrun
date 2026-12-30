@@ -39,6 +39,8 @@ rustPlatform.buildRustPackage {
       (s + /anyrun)
       (s + /anyrun-macros)
       (s + /anyrun-plugin)
+      (s + /anyrun-provider)
+      (s + /anyrun-interface)
       (s + /plugins)
       (s + /Cargo.toml)
       (s + /Cargo.lock)

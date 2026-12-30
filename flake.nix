@@ -4,10 +4,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     systems.url = "github:nix-systems/default-linux";
-    anyrun-provider = {
-      url = "github:anyrun-org/anyrun-provider";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -52,7 +48,42 @@
                 };
             in
             {
-              anyrun-provider = inputs.anyrun-provider.packages.${system}.default;
+              anyrun-provider =
+                let
+                  cargoToml = fromTOML (builtins.readFile ./anyrun-provider/Cargo.toml);
+                  pname = cargoToml.package.name;
+                  version = cargoToml.package.version;
+                in
+                pkgs.rustPlatform.buildRustPackage {
+                  inherit pname version;
+                  src = builtins.path {
+                    path = pkgs.lib.sources.cleanSource ./anyrun-provider;
+                    name = "${pname}-${version}";
+                  };
+
+                  strictDeps = true;
+
+                  cargoLock = {
+                    lockFile = ./anyrun-provider/Cargo.lock;
+                    # Temporary while packages aren't yet stabilized
+                    allowBuiltinFetchGit = true;
+                  };
+
+                  nativeBuildInputs = with pkgs; [
+                    rustc
+                    cargo
+                  ];
+
+                  CARGO_BUILD_INCREMENTAL = "false";
+                  RUST_BACKTRACE = "full";
+
+                  meta = {
+                    description = "A program for loading and interacting with Anyrun plugins";
+                    homepage = "https://github.com/anyrun-org/anyrun-provider";
+                    mainProgram = "anyrun-provider";
+                    license = [ pkgs.lib.licenses.gpl3 ];
+                  };
+                };
 
               # By default the anyrun package is built without any plugins
               # as per the `dontBuildPlugins` arg.

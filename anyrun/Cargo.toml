@@ -7,9 +7,9 @@ edition = "2021"
 
 [dependencies]
 abi_stable          = "0.11.1"
-anyrun-interface    = { git = "https://github.com/anyrun-org/anyrun-interface" }
 anyrun-macros       = { path = "../anyrun-macros" }
-anyrun-provider-ipc = { git = "https://github.com/anyrun-org/anyrun-provider" }
+anyrun-interface.workspace = true
+anyrun-provider-ipc.workspace = true
 
 clap             = { features = [ "derive" ], version = "4.2.7" }
 gtk4             = { features = [ "v4_12" ], version = "0.10.2" }

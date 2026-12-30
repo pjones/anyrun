@@ -19,3 +19,7 @@ members = [
   "plugins/niri-workspace",
 ]
 resolver = "2"
+
+[workspace.dependencies]
+anyrun-interface = { path = "anyrun-interface" }
+anyrun-provider-ipc = { path = "anyrun-provider/anyrun-provider-ipc" }
